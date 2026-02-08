@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nawras Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-gradient-1: #0066ff;
+            --bg-gradient-2: #00ccff;
+            --chat-bg: rgba(255, 255, 255, 0.98);
+            --sidebar-bg: #f8f9fa;
+            --sidebar-hover: #e9ecef;
+            --message-received-bg: white;
+            --message-received-text: #333;
+            --messages-bg: #f8f9fa;
+            --input-border: #e0e0e0;
+            --input-bg: white;
+            --text-color: #333;
+            --card-bg: white;
+        }
+
+        body.dark-mode {
+            --bg-gradient-1: #0a0e27;
+            --bg-gradient-2: #1a1a3e;
+            --chat-bg: rgba(20, 20, 30, 0.98);
+            --sidebar-bg: #1a1a2e;
+            --sidebar-hover: #2a2a40;
+            --message-received-bg: #2a2a40;
+            --message-received-text: #e0e0e0;
+            --messages-bg: #16213e;
+            --input-border: #3a3a50;
+            --input-bg: #2a2a40;
+            --text-color: #e0e0e0;
+            --card-bg: #2a2a40;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.5s ease;
+        }
+
+        .login-container {
+            background: var(--chat-bg);
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 420px;
+            width: 100%;
+            animation: slideUp 0.6s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-container h1 {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .login-container h2 {
+            color: var(--text-color);
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 18px 25px;
+            border: 2px solid var(--input-border);
+            border-radius: 30px;
+            font-size: 17px;
+            outline: none;
+            margin-bottom: 25px;
+            background: var(--input-bg);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        .login-input:focus {
+            border-color: #0066ff;
+            box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #0066ff, #00ccff);
+            color: white;
+            font-size: 19px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 20px rgba(0, 102, 255, 0.3);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 102, 255, 0.5);
+        }
+
+        .login-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1300px;
+            height: 92vh;
+            background: var(--chat-bg);
+            border-radius: 30px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+            display: none;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .main-container.active {
+            display: flex;
+        }
+
+        .sidebar {
+            width: 380px;
+            background: var(--sidebar-bg);
+            border-left: 1px solid var(--input-border);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-header {
+            background: linear-gradient(135deg, #0066ff, #00ccff);
+            color: white;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .sidebar-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: scale(1.15) rotate(10deg);
+        }
+
+        .add-friend-section {
+            padding: 25px;
+            border-bottom: 1px solid var(--input-border);
+            background: var(--sidebar-bg);
+            transition: all 0.3s ease;
+        }
+
+        .add-friend-section h4 {
+            color: var(--text-color);
+            margin-bottom: 15px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .add-friend-input {
+            width: 100%;
+            padding: 13px 20px;
+            border: 2px solid var(--input-border);
+            border-radius: 25px;
+            margin-bottom: 12px;
+            outline: none;
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .add-friend-input:focus {
+            border-color: #0066ff;
+            box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #0066ff, #00ccff);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 102, 255, 0.4);
+        }
+
+        .my-id {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            font-size: 12px;
+            word-break: break-all;
+            color: var(--text-color);
+            border: 2px dashed var(--input-border);
+            transition: all 0.3s ease;
+        }
+
+        .contacts-list {
+            flex: 1;
+            overflow-y: auto;
+            background: var(--sidebar-bg);
+        }
+
+        .contacts-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .contacts-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .contacts-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #0066ff, #00ccff);
+            border-radius: 10px;
+        }
+
+        .contact-item {
+            padding: 18px 25px;
+            border-bottom: 1px solid var(--input-border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .contact-item:hover {
+            background: var(--sidebar-hover);
+            transform: translateX(-5px);
+        }
+
+        .contact-item.active {
+            background: var(--sidebar-hover);
+            border-right: 5px solid #0066ff;
+        }
+
+        .contact-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #0066ff, #00ccff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 22px;
+            box-shadow: 0 4px 15px rgba(0, 102, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .contact-item:hover .contact-avatar {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #0066ff, #00ccff);
+            color: white;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .chat-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: var(--messages-bg);
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #0066ff, #00ccff);
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            animation: messageSlide 0.4s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 16px 22px;
+            border-radius: 22px;
+            word-wrap: break-word;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+        }
+
+        .message-content:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .message.sent {
+            align-items: flex-end;
+        }
+
+        .message.sent .message-content {
+            background: linear-gradient(135deg, #0066ff, #00ccff);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .message.received {
+            align-items: flex-start;
+        }
+
+        .message.received .message-content {
+            background: var(--message-received-bg);
+            color: var(--message-received-text);
+            border-bottom-left-radius: 6px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.75;
+            margin-top: 6px;
+        }
+
+        .chat-input-container {
+            padding: 25px;
+            background: var(--input-bg);
+            border-top: 1px solid var(--input-border);
+            display: flex;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 16px 24px;
+            border: 2px solid var(--input-border);
+            border-radius: 30px;
+            outline: none;
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: #0066ff;
+            box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.1);
+        }
+
+        .send-btn {
+            width: 55px;
+            height: 55px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0066ff, #00ccff);
+            color: white;
+            font-size: 26px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 102, 255, 0.3);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.12) rotate(15deg);
+            box-shadow: 0 8px 25px rgba(0, 102, 255, 0.5);
+        }
+
+        .send-btn:active {
+            transform: scale(1.05) rotate(15deg);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-color);
+            opacity: 0.6;
+        }
+
+        .empty-state h1 {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s ease infinite;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginContainer">
+        <h1>💬</h1>
+        <h2>Nawras Chat</h2>
+        <input type="text" id="usernameInput" class="login-input" placeholder="أدخل اسمك..." maxlength="20">
+        <button class="login-btn" onclick="login()">دخول 🚀</button>
+    </div>
+
+    <div class="main-container" id="mainContainer">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2 id="userName">مستخدم</h2>
+                <div class="header-actions">
+                    <button class="icon-btn" onclick="toggleDarkMode()" title="الوضع المظلم">
+                        <span id="modeIcon">🌙</span>
+                    </button>
+                    <button class="icon-btn" onclick="logout()" title="تسجيل خروج">🚪</button>
+                </div>
+            </div>
+
+            <div class="add-friend-section">
+                <h4>إضافة صديق 👥</h4>
+                <input type="text" class="add-friend-input" id="friendIdInput" placeholder="أدخل ID الصديق...">
+                <button class="add-btn" onclick="addFriend()">إضافة ✨</button>
+                <div class="my-id">
+                    <strong>معرّفك:</strong><br>
+                    <span id="myId" style="font-family: monospace;"></span>
+                </div>
+            </div>
+
+            <div class="contacts-list" id="contactsList">
+                <div style="padding: 50px 20px; text-align: center; color: var(--text-color); opacity: 0.5;">
+                    <div style="font-size: 50px; margin-bottom: 15px;">📭</div>
+                    <div>لا توجد محادثات بعد</div>
+                    <div style="font-size: 13px; margin-top: 8px;">أضف أصدقاءك للبدء</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-area" id="chatArea">
+            <div class="empty-state">
+                <h1>💬</h1>
+                <h2>ابدأ محادثة جديدة</h2>
+                <p style="margin-top: 10px; font-size: 15px;">أضف صديق باستخدام معرّفه</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDummy-Replace-With-Real-Key",
+            authDomain: "your-project.firebaseapp.com",
+            databaseURL: "https://your-project-default-rtdb.firebaseio.com",
+            projectId: "your-project",
+            storageBucket: "your-project.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef"
+        };
+
+        let database;
+        let currentUser = null;
+        let activeChat = null;
+        let myChats = {};
+        let isDarkMode = false;
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+        } catch (error) {
+            console.error('Firebase:', error);
+        }
+
+        // تحميل الوضع المحفوظ
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            isDarkMode = true;
+            document.body.classList.add('dark-mode');
+            setTimeout(() => {
+                const icon = document.getElementById('modeIcon');
+                if (icon) icon.textContent = '☀️';
+            }, 100);
+        }
+
+        function login() {
+            const username = document.getElementById('usernameInput').value.trim();
+            
+            if (!username) {
+                alert('الرجاء إدخال اسمك!');
+                return;
+            }
+
+            currentUser = {
+                name: username,
+                id: 'user_' + Date.now()
+            };
+
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('mainContainer').classList.add('active');
+            document.getElementById('userName').textContent = username;
+            document.getElementById('myId').textContent = currentUser.id;
+
+            if (database) {
+                loadChats();
+            } else {
+                alert('⚠️ Firebase غير متصل! استبدل الإعدادات');
+            }
+        }
+
+        function logout() {
+            if (confirm('تسجيل خروج؟')) {
+                location.reload();
+            }
+        }
+
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode');
+            document.getElementById('modeIcon').textContent = isDarkMode ? '☀️' : '🌙';
+            localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+        }
+
+        function loadChats() {
+            database.ref('chats').on('value', (snapshot) => {
+                const chats = snapshot.val() || {};
+                myChats = {};
+                
+                Object.keys(chats).forEach(chatId => {
+                    if (chatId.includes(currentUser.id)) {
+                        const otherId = chatId.replace(currentUser.id, '').replace(/_/g, '');
+                        if (otherId) {
+                            myChats[otherId] = chatId;
+                        }
+                    }
+                });
+                
+                displayChats();
+            });
+        }
+
+        function displayChats() {
+            const list = document.getElementById('contactsList');
+            
+            if (Object.keys(myChats).length === 0) {
+                list.innerHTML = `
+                    <div style="padding: 50px 20px; text-align: center; color: var(--text-color); opacity: 0.5;">
+                        <div style="font-size: 50px; margin-bottom: 15px;">📭</div>
+                        <div>لا توجد محادثات بعد</div>
+                        <div style="font-size: 13px; margin-top: 8px;">أضف أصدقاءك للبدء</div>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = '';
+            Object.keys(myChats).forEach(userId => {
+                const item = document.createElement('div');
+                item.className = 'contact-item';
+                if (activeChat === userId) item.classList.add('active');
+                
+                item.innerHTML = `
+                    <div class="contact-avatar">👤</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; color: var(--text-color); font-size: 16px;">صديق</div>
+                        <div style="font-size: 12px; color: var(--text-color); opacity: 0.6; margin-top: 3px;">${userId.substring(0, 20)}...</div>
+                    </div>
+                `;
+                
+                item.onclick = () => openChat(userId);
+                list.appendChild(item);
+            });
+        }
+
+        function addFriend() {
+            const friendId = document.getElementById('friendIdInput').value.trim();
+            
+            if (!friendId) {
+                alert('أدخل ID الصديق!');
+                return;
+            }
+
+            if (friendId === currentUser.id) {
+                alert('لا يمكنك إضافة نفسك!');
+                return;
+            }
+
+            const chatId = [currentUser.id, friendId].sort().join('_');
+            myChats[friendId] = chatId;
+            
+            database.ref('chats/' + chatId).set({
+                created: Date.now()
+            });
+
+            document.getElementById('friendIdInput').value = '';
+            openChat(friendId);
+        }
+
+        function openChat(userId) {
+            activeChat = userId;
+            const chatId = myChats[userId];
+
+            const chatArea = document.getElementById('chatArea');
+            chatArea.innerHTML = `
+                <div class="chat-header">
+                    <div class="contact-avatar">👤</div>
+                    <div>
+                        <h3>صديق</h3>
+                        <div style="font-size: 12px; opacity: 0.85;">${userId.substring(0, 25)}...</div>
+                    </div>
+                </div>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-container">
+                    <input type="text" class="message-input" id="messageInput" placeholder="اكتب رسالتك..." onkeypress="if(event.key==='Enter')sendMessage()">
+                    <button class="send-btn" onclick="sendMessage()">✈️</button>
+                </div>
+            `;
+
+            loadMessages(chatId);
+            displayChats();
+        }
+
+        function loadMessages(chatId) {
+            database.ref('chats/' + chatId + '/messages').on('value', (snapshot) => {
+                const container = document.getElementById('chatMessages');
+                if (!container) return;
+                
+                container.innerHTML = '';
+                const messages = snapshot.val() || {};
+                
+                Object.values(messages).forEach(msg => {
+                    const div = document.createElement('div');
+                    div.className = msg.senderId === currentUser.id ? 'message sent' : 'message received';
+                    div.innerHTML = `
+                        <div class="message-content">
+                            ${msg.text}
+                            <div class="message-time">${formatTime(msg.timestamp)}</div>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+                
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text || !activeChat) return;
+
+            const chatId = myChats[activeChat];
+            database.ref('chats/' + chatId + '/messages').push({
+                text: text,
+                senderId: currentUser.id,
+                timestamp: Date.now()
+            });
+            
+            input.value = '';
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+        }
+    </script>
+</body>
+</html>
